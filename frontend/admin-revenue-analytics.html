@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>InvoiceHub OS — Business Analytics</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
+      rel="stylesheet"/>
+     <link rel="stylesheet" href="admin-dashboard.css" />
+<link rel="stylesheet" href="admin-revenue-analytics.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+  </head> 
+
+  <body>
+    <div class="bg-layer" aria-hidden="true">
+      <div class="bg-grid"></div>
+      <div class="bg-blob bg-blob-1"></div>
+      <div class="bg-blob bg-blob-2"></div>
+      <div class="bg-blob bg-blob-3"></div>
+      <div class="bg-particles" id="bgParticles"></div>
+    </div>
+
+    <div class="app" id="app">
+      <aside class="sidebar glass" id="sidebar" aria-label="Primary navigation">
+        <div class="brand">
+          <img src="/assets/logo.png" alt="InvoiceHub Logo" class="brand-logo" />
+          <div class="brand-text">
+            <div class="brand-name">InvoiceHub</div>
+            <div class="brand-sub">Admin · Business Analytics</div>
+          </div>
+        </div>
+
+        <nav class="nav">
+          <a class="nav-item" href="admin-dashboard.html"><i class="fa-solid fa-gauge-high"></i><span>Dashboard</span></a>
+          <a class="nav-item" href="admin-customers.html"><i class="fa-solid fa-users"></i><span>Users</span></a>
+          <a class="nav-item" href="admin-reports.html"><i class="fa-solid fa-file-lines"></i><span>Reports</span></a>
+          <a
+    class="nav-item active"
+    href="admin-revenue-analytics.html"
+><i class="fa-solid fa-chart-line"></i><span>Business Analytics</span></a>
+        </nav>
+
+        <div class="sidebar-footer">
+          <button class="logout-btn" id="logoutBtn" type="button" aria-label="Logout">
+            <i class="fa-solid fa-right-from-bracket"></i>
+            <span>Logout</span>
+          </button>
+        </div>
+      </aside>
+
+      <div class="main">
+        <header class="topbar glass">
+          <button class="icon-btn mobile-only" id="menuToggle" aria-label="Open menu"><i class="fa-solid fa-bars"></i></button>
+          <div class="search">
+            <i class="fa-solid fa-magnifying-glass"></i>
+           <input id="adminSearch" type="text" placeholder="Search business analytics..." />
+          </div>
+          <div class="topbar-right">
+            <button class="icon-btn" id="notifBtn" type="button" aria-label="Notifications"><i class="fa-regular fa-bell"></i></button>
+            <button class="profile" id="profileBtn" type="button" aria-label="Profile">
+              <div class="avatar" id="profileAvatar">RK</div>
+              <div class="profile-meta">
+                <div class="profile-name" id="profileName">Rohan Kapoor</div>
+                <div class="profile-role" id="profileRole">Admin</div>
+              </div>
+            </button>
+          </div>
+        </header>
+
+        <main class="content">
+          <section class="greet">
+            <div>
+              <h1>
+Business Analytics 📊
+</h1>
+
+<p class="muted">
+Monitor business performance, user growth, revenue and GST insights.
+</p>
+            </div>
+          </section>
+
+         <section class="kpi-row">
+
+    <article class="card kpi-card">
+
+        <div class="l">
+            Total Users
+        </div>
+
+        <div
+            class="v"
+            id="analyticsTotalUsers"
+        >
+            0
+        </div>
+
+        <div
+            class="muted"
+            id="analyticsUsersGrowth"
+        >
+            No growth data yet
+        </div>
+
+    </article>
+
+
+    <article class="card kpi-card">
+
+        <div class="l">
+            Total Revenue
+        </div>
+
+        <div
+            class="v"
+            id="analyticsTotalRevenue"
+        >
+            ₹0
+        </div>
+
+        <div
+            class="muted"
+            id="analyticsRevenueGrowth"
+        >
+            No growth data yet
+        </div>
+
+    </article>
+
+
+    <article class="card kpi-card">
+
+        <div class="l">
+            GST Collected
+        </div>
+
+        <div
+            class="v"
+            id="analyticsGstCollected"
+        >
+            ₹0
+        </div>
+
+        <div
+            class="muted"
+            id="analyticsGstGrowth"
+        >
+            No growth data yet
+        </div>
+
+    </article>
+
+
+    <article class="card kpi-card">
+
+        <div class="l">
+            Business Growth
+        </div>
+
+        <div
+            class="v"
+            id="analyticsBusinessGrowth"
+        >
+            0%
+        </div>
+
+        <div class="muted">
+            Overall Growth
+        </div>
+
+    </article>
+
+</section>
+
+<!-- Row 1 -->
+
+<section class="analytics-grid" style="margin-top:14px">
+
+    <article class="card panel-pad">
+        <div class="card-head">
+            <div>
+                <h2><i class="fa-solid fa-chart-line"></i> Revenue Growth</h2>
+                <p class="muted">Monthly revenue trend.</p>
+            </div>
+        </div>
+
+        <div class="chart-height">
+            <canvas id="revenueChart"></canvas>
+        </div>
+    </article>
+
+    <article class="card panel-pad">
+        <div class="card-head">
+            <div>
+                <h2><i class="fa-solid fa-users"></i> User Registration Trend</h2>
+                <p class="muted">Monthly registered users.</p>
+            </div>
+        </div>
+
+        <div class="chart-height">
+            <canvas id="userGrowthChart"></canvas>
+        </div>
+    </article>
+
+</section>
+
+<!-- Row 2 -->
+
+<section class="analytics-grid" style="margin-top:14px">
+
+    <article class="card panel-pad">
+        <div class="card-head">
+            <div>
+                <h2><i class="fa-solid fa-receipt"></i> GST Collection Trend</h2>
+                <p class="muted">Monthly GST collected.</p>
+            </div>
+        </div>
+
+        <div class="chart-height">
+            <canvas id="gstTrendChart"></canvas>
+        </div>
+    </article>
+
+    <article class="card panel-pad">
+        <div class="card-head">
+            <div>
+                <h2><i class="fa-solid fa-scale-balanced"></i> Revenue vs GST</h2>
+                <p class="muted">Revenue compared with GST collection.</p>
+            </div>
+        </div>
+
+        <div class="chart-height">
+            <canvas id="revenueVsGstChart"></canvas>
+        </div>
+    </article>
+
+</section>      
+        </main>
+      </div>
+    </div>
+
+    <div
+    class="drawer-backdrop"
+    id="drawerBackdrop"
+    aria-hidden="true"
+></div>
+
+<script
+    src="admin-revenue-analytics.js"
+    defer
+></script>
+
+
+  </body>
+</html>

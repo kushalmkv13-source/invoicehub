@@ -1,0 +1,10 @@
+from decimal import Decimal
+from django.conf import settings
+from django.db import models
+from organizations.models import Organization
+class Product(models.Model):
+ organization=models.ForeignKey(Organization,on_delete=models.CASCADE,related_name="products",null=True,blank=True); user=models.ForeignKey(settings.AUTH_USER_MODEL,on_delete=models.CASCADE,related_name="products"); product_name=models.CharField(max_length=150); sku=models.CharField(max_length=100); category=models.CharField(max_length=100,blank=True); item_type=models.CharField(max_length=10,choices=[("product","Product"),("service","Service")],default="product"); hsn_code=models.CharField(max_length=20,blank=True); purchase_price=models.DecimalField(max_digits=14,decimal_places=2,default=0); price=models.DecimalField(max_digits=14,decimal_places=2); gst=models.DecimalField(max_digits=5,decimal_places=2,default=18); stock=models.DecimalField(max_digits=14,decimal_places=3,default=0); minimum_stock=models.DecimalField(max_digits=14,decimal_places=3,default=5); unit=models.CharField(max_length=20,default="pcs"); barcode=models.CharField(max_length=100,blank=True); img=models.TextField(blank=True); description=models.TextField(blank=True); is_active=models.BooleanField(default=True); created_at=models.DateTimeField(auto_now_add=True); updated_at=models.DateTimeField(auto_now=True)
+ class Meta: constraints=[models.UniqueConstraint(fields=["organization","sku"],name="unique_sku_per_org")]; indexes=[models.Index(fields=["organization","sku"])]
+ def __str__(self): return self.product_name
+class StockMovement(models.Model):
+ product=models.ForeignKey(Product,on_delete=models.PROTECT,related_name="stock_movements"); quantity=models.DecimalField(max_digits=14,decimal_places=3); movement_type=models.CharField(max_length=20,choices=[("purchase","Purchase"),("sale","Sale"),("adjustment","Adjustment"),("return","Return")]); reference=models.CharField(max_length=100,blank=True); created_at=models.DateTimeField(auto_now_add=True)

@@ -1,0 +1,7 @@
+name: invoicehub
+metadata: {template: invoicehub-django-postgresql@2.0.0}
+services:
+ web:
+  project: .
+  language: py
+  host: appservice

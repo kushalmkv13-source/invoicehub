@@ -1,0 +1,2806 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Invoice Hub - Smart Billing & GST Invoice System</title>
+    <!-- External Libraries -->
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <style>
+      :root {
+        --bg-deep: #fdfbf6;
+        --glass-bg: rgba(255, 255, 255, 0.96);
+        --accent-blue: #b8860b;
+        --neon-blue: #d4af37;
+        --text-main: #1c1917;
+        --text-dim: #78716c;
+        --border-glass: #eee5d2;
+      }
+
+      body {
+        background-color: var(--bg-deep) !important;
+        color: var(--text-main) !important;
+        font-family: "Inter", sans-serif;
+        overflow-x: hidden;
+        background-image:
+          radial-gradient(
+            circle at 92% 8%,
+            rgba(212, 175, 55, 0.14),
+            transparent 34%
+          ),
+          radial-gradient(
+            circle at 8% 90%,
+            rgba(236, 209, 138, 0.18),
+            transparent 38%
+          ),
+          linear-gradient(135deg, #fffdf8, #fdfbf6 55%, #f8f0dc) !important;
+      }
+
+      h1,
+      h2,
+      h3,
+      .brand-font {
+        font-family: "Space Grotesk", sans-serif;
+        color: #1c1917 !important;
+      }
+
+      .text-dim {
+        color: #78716c !important;
+      }
+
+      /* Glassmorphism & Gold Components */
+      .glass-card {
+        background: rgba(255, 255, 255, 0.97) !important;
+        border: 1px solid #eee5d2 !important;
+        border-radius: 16px;
+        padding: 24px;
+        box-shadow: 0 14px 38px rgba(90, 65, 15, 0.08) !important;
+        margin-bottom: 24px;
+        transition: transform 0.3s ease;
+      }
+
+      .glass-input {
+        background: #ffffff !important;
+        border: 1px solid #e8dfcc !important;
+        color: #1c1917 !important;
+        border-radius: 8px !important;
+        padding: 10px 14px;
+      }
+
+      .glass-input option {
+        background: #ffffff !important;
+        color: #1c1917 !important;
+        padding: 10px;
+      }
+
+      .products-card {
+        background: rgba(255, 255, 255, 0.97) !important;
+        border: 1px solid #eee5d2 !important;
+        border-radius: 22px;
+        box-shadow: 0 14px 38px rgba(90, 65, 15, 0.08) !important;
+      }
+
+      /* Product Table Inputs */
+      #prod-table input,
+      #prod-table select {
+        background: #ffffff !important;
+        color: #1c1917 !important;
+        border: 1px solid #e8dfcc !important;
+        border-radius: 8px;
+        height: 40px;
+      }
+
+      #prod-table td {
+        vertical-align: middle;
+      }
+
+      .item-amt {
+        white-space: nowrap;
+        text-align: right;
+        font-weight: 700;
+        color: #9a7007 !important;
+      }
+
+      #prod-table input::placeholder {
+        color: #a8a29e !important;
+      }
+
+      #prod-table input:focus,
+      #prod-table select:focus,
+      .glass-input:focus {
+        background: #ffffff !important;
+        color: #1c1917 !important;
+        border-color: #d4af37 !important;
+        box-shadow: 0 0 0 0.25rem rgba(212, 175, 55, 0.14) !important;
+        outline: none;
+      }
+
+      /* Calendar Indicator */
+      #inv-date::-webkit-calendar-picker-indicator,
+      #inv-due::-webkit-calendar-picker-indicator {
+        filter: none !important;
+        opacity: 0.8;
+        cursor: pointer;
+      }
+
+      /* App Header Styling */
+      .app-header {
+        padding: 20px 0;
+        background: rgba(255, 255, 255, 0.9);
+        border-bottom: 1px solid #eee5d2 !important;
+        box-shadow: 0 8px 24px rgba(90, 65, 15, 0.06);
+        margin-bottom: 30px;
+      }
+
+      /* Table Styling */
+      .table {
+        color: #1c1917 !important;
+      }
+      .table thead th {
+        background: #f8f1df !important;
+        border-bottom: 1px solid #e3d4ae !important;
+        color: #6f5310 !important;
+        font-weight: 600;
+        text-transform: uppercase;
+        font-size: 0.75rem;
+        letter-spacing: 1px;
+      }
+
+      .table td {
+        background: #ffffff !important;
+        color: #1c1917 !important;
+        border-bottom: 1px solid #f0ebe0 !important;
+      }
+
+      /* Buttons */
+      .btn-neon,
+      .generate-btn {
+        background: linear-gradient(135deg, #8a6508, #d4af37) !important;
+        color: #ffffff !important;
+        border: none;
+        border-radius: 14px;
+        padding: 14px 28px;
+        font-weight: 700;
+        letter-spacing: 0.5px;
+        text-transform: uppercase;
+        position: relative;
+        overflow: hidden;
+        transition: 0.35s ease;
+        box-shadow: 0 10px 25px rgba(184, 134, 11, 0.22) !important;
+      }
+
+      .btn-neon:hover,
+      .generate-btn:hover {
+        transform: translateY(-3px);
+        color: #ffffff !important;
+        box-shadow: 0 15px 35px rgba(184, 134, 11, 0.35) !important;
+      }
+
+      .btn-neon:active,
+      .generate-btn:active {
+        transform: scale(0.97);
+      }
+
+      .back-dashboard-btn {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        background: #ffffff !important;
+        border: 1px solid #e3d4ae !important;
+        color: #6f5310 !important;
+        padding: 12px 18px;
+        border-radius: 14px;
+        font-weight: 600;
+        transition: 0.35s;
+        white-space: nowrap;
+      }
+
+      .back-dashboard-btn i {
+        font-size: 20px;
+        color: #b8860b !important;
+      }
+
+      .back-dashboard-btn:hover {
+        background: #292524 !important;
+        color: #ffffff !important;
+        border-color: #292524 !important;
+        box-shadow: 0 10px 25px rgba(28, 25, 23, 0.16) !important;
+      }
+
+      .back-dashboard-btn:hover i {
+        color: #ffffff !important;
+      }
+
+      .header-logo {
+        width: 58px;
+        height: 58px;
+        object-fit: contain;
+        border-radius: 14px;
+        background: #ffffff !important;
+        border: 1px solid #ead9a8;
+        padding: 6px;
+        box-shadow: 0 8px 20px rgba(184, 134, 11, 0.16) !important;
+        transition: 0.35s;
+      }
+
+      .header-logo:hover {
+        transform: scale(1.08) rotate(-5deg);
+      }
+
+      /* Products Header */
+      .products-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 22px;
+      }
+
+      .products-title {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+      }
+
+      .products-title h5 {
+        margin: 0;
+        font-size: 24px;
+        font-weight: 700;
+        color: #1c1917 !important;
+      }
+
+      .products-icon {
+        width: 52px;
+        height: 52px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        border-radius: 16px;
+        color: #8a6508 !important;
+        font-size: 22px;
+        background: #fdf6e3 !important;
+        border: 1px solid #ead9a8 !important;
+        box-shadow: 0 8px 20px rgba(184, 134, 11, 0.12) !important;
+        transition: 0.35s;
+      }
+
+      .products-icon:hover {
+        transform: rotate(8deg) scale(1.08);
+      }
+
+      .glass-add-btn {
+        position: relative;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 12px 22px;
+        border-radius: 16px;
+        background: #292524 !important;
+        color: #ffffff !important;
+        border: 1px solid #292524 !important;
+        font-weight: 600;
+        overflow: hidden;
+        transition: 0.35s;
+        box-shadow: 0 8px 20px rgba(28, 25, 23, 0.14) !important;
+      }
+
+      .glass-add-btn:hover {
+        transform: translateY(-3px);
+        color: #ffffff !important;
+        background: linear-gradient(135deg, #9a7007, #d4af37) !important;
+        border-color: #d4af37 !important;
+      }
+
+      .glass-add-btn i {
+        font-size: 18px;
+        transition: 0.3s;
+      }
+
+      .glass-add-btn:hover i {
+        transform: rotate(90deg);
+      }
+
+      /* Summary Cards */
+      .stat-card {
+        background: #ffffff !important;
+        border-radius: 12px;
+        padding: 15px;
+        border: 1px solid #eee5d2 !important;
+        box-shadow: 0 6px 18px rgba(90, 65, 15, 0.05);
+      }
+
+      .stat-label {
+        color: #78716c !important;
+        font-size: 0.8rem;
+        margin-bottom: 5px;
+      }
+
+      .stat-value {
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: #9a7007 !important;
+      }
+
+      /* Payment Tabs */
+      .nav-pills {
+        gap: 10px;
+      }
+
+      .nav-pills .nav-link {
+        color: #ffffff;
+        border: none;
+        border-radius: 12px;
+        font-weight: 600;
+        padding: 10px 20px;
+        transition: 0.3s;
+      }
+
+      .nav-pills .nav-item:nth-child(1) .nav-link {
+        background: linear-gradient(135deg, #28765b, #3d9474);
+      }
+
+      .nav-pills .nav-item:nth-child(2) .nav-link {
+        background: linear-gradient(135deg, #6650a4, #8069bd);
+      }
+
+      .nav-pills .nav-item:nth-child(3) .nav-link {
+        background: linear-gradient(135deg, #315b7d, #477b9f);
+      }
+
+      .nav-pills .nav-item:nth-child(4) .nav-link {
+        background: linear-gradient(135deg, #9a6508, #c08a20);
+      }
+
+      .nav-pills .nav-link:hover {
+        transform: translateY(-2px);
+        color: #ffffff;
+      }
+
+      .nav-pills .nav-link.active {
+        transform: scale(1.03);
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+      }
+
+      .print-btn {
+        background: linear-gradient(135deg, #374151, #111827) !important;
+        border: none;
+        color: #ffffff;
+      }
+
+      .pdf-btn {
+        background: linear-gradient(135deg, #b42318, #dc4c3e) !important;
+        border: none;
+        color: #ffffff;
+      }
+
+      .csv-btn {
+        background: linear-gradient(135deg, #18794e, #2e9d69) !important;
+        border: none;
+        color: #ffffff;
+      }
+
+      .print-btn:hover,
+      .pdf-btn:hover,
+      .csv-btn:hover {
+        transform: translateY(-2px);
+        color: #ffffff;
+        filter: brightness(1.1);
+      }
+
+      .fab {
+        position: fixed;
+        bottom: 30px;
+        right: 30px;
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #8a6508, #d4af37) !important;
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 24px;
+        box-shadow: 0 10px 25px rgba(184, 134, 11, 0.3) !important;
+        cursor: pointer;
+        z-index: 1000;
+        transition: 0.3s;
+      }
+
+      .fab:hover {
+        transform: scale(1.1) rotate(90deg);
+      }
+
+      .gst-valid {
+        color: #15803d;
+        font-size: 0.8rem;
+        font-weight: 600;
+      }
+
+      .gst-invalid {
+        color: #b91c1c;
+        font-size: 0.8rem;
+        font-weight: 600;
+      }
+
+      /* Logo Preview */
+      #logo-preview {
+        max-width: 150px;
+        max-height: 80px;
+        border-radius: 8px;
+        display: none;
+        margin-top: 10px;
+        border: 1px solid #ddd;
+      }
+
+      /* Modal Styling */
+      .modal-header {
+        background: #292524 !important;
+        border-bottom: 2px solid #d4af37 !important;
+        color: #ffffff !important;
+      }
+
+      .modal-footer {
+        background: #fdfbf6 !important;
+        border-top: 1px solid #eee5d2 !important;
+      }
+
+      /* FIX: scroll modal body without changing A4 invoice layout */
+      #invoiceModal .modal-dialog {
+        max-width: 1200px;
+        height: calc(100vh - 2rem);
+        margin: 1rem auto;
+      }
+
+      #invoiceModal .modal-content {
+        height: 100%;
+        max-height: 100%;
+      }
+
+      #invoiceModal .modal-body {
+        overflow-y: auto;
+        overflow-x: hidden;
+        padding: 0 !important;
+      }
+
+      #invoiceModal #invoicePreviewContent {
+        width: 190mm;
+        max-width: 190mm;
+        margin: 0 auto;
+        overflow: visible;
+      }
+
+      @media (max-width: 900px) {
+        #invoiceModal .modal-dialog {
+          width: calc(100% - 1rem);
+          max-width: calc(100% - 1rem);
+          height: calc(100vh - 1rem);
+          margin: 0.5rem auto;
+        }
+
+        #invoiceModal #invoicePreviewContent {
+          width: 100%;
+          max-width: 100%;
+          padding: 8mm;
+        }
+      }
+
+/* =========================================================
+   FIXED INVOICE TOTALS / NOTES LAYOUT
+   Prevent notes column from stretching vertically
+   ========================================================= */
+
+.inv-totals-section {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) 310px !important;
+    column-gap: 25px !important;
+    align-items: start !important;
+    width: 100% !important;
+    height: fit-content !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    margin-top: 25px !important;
+}
+
+.inv-totals-section > div:first-child {
+    display: block !important;
+    width: 100% !important;
+    height: fit-content !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    flex: none !important;
+    align-self: start !important;
+}
+
+.inv-notes-area {
+    display: block !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    box-sizing: border-box !important;
+    padding: 16px !important;
+    margin: 0 !important;
+}
+
+.inv-notes-area + .inv-notes-area {
+    margin-top: 12px !important;
+}
+
+.inv-notes-text {
+    display: block !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    margin: 0 !important;
+    overflow: visible !important;
+    white-space: pre-line !important;
+}
+
+.inv-totals-right {
+    width: 310px !important;
+    height: fit-content !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    flex: none !important;
+    align-self: start !important;
+}
+      /* Keep the invoice content at its natural height */
+      #invoicePreviewContent {
+        height: auto !important;
+        min-height: 0 !important;
+        max-height: none !important;
+      }
+
+      /* INVOICE PREVIEW STYLING */
+      #invoicePreviewContent {
+        width: 190mm;
+        max-width: 190mm;
+        margin: 0 auto;
+        padding: 10mm;
+        background: #ffffff;
+        color: #1c1917;
+        box-sizing: border-box;
+        overflow: visible;
+        min-height: 0;
+      }
+
+      .inv-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 20px;
+      }
+
+      .inv-header > div:first-child {
+        flex: 1;
+      }
+
+      .inv-header-right {
+        width: 260px;
+        min-width: 260px;
+        flex-shrink: 0;
+        text-align: right;
+      }
+
+      .inv-company-logo {
+        max-height: 70px;
+        margin-bottom: 15px;
+        object-fit: contain;
+      }
+
+      .inv-company-name {
+        font-size: 28px;
+        font-weight: 800;
+        color: #9a7007 !important;
+        margin-bottom: 10px;
+      }
+
+      .inv-company-info {
+        font-size: 13px;
+        color: #555;
+        line-height: 1.8;
+      }
+
+      .inv-invoice-title {
+        font-size: 38px;
+        text-align: right;
+        margin-bottom: 15px;
+        color: #1c1917;
+        font-family: "Space Grotesk", sans-serif;
+        font-weight: 700;
+      }
+
+      .inv-header-details {
+        margin-top: 15px;
+        width: 100%;
+      }
+
+      .inv-header-detail-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        padding: 6px 0;
+        border-bottom: 1px solid #ddd;
+      }
+
+      .inv-header-detail-label {
+        font-weight: 600;
+        color: #666;
+      }
+
+      .inv-header-detail-value {
+        flex: 1;
+        text-align: right;
+        font-weight: 700;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .inv-status-badge {
+        display: inline-block;
+        margin-top: 10px;
+        padding: 6px 14px;
+        border-radius: 6px;
+        font-size: 12px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+      }
+
+      .inv-status-paid {
+        background: #d1fae5;
+        color: #065f46;
+      }
+
+      .inv-status-unpaid {
+        background: #fef3c7;
+        color: #92400e;
+      }
+
+      .inv-status-draft {
+        background: #e5e7eb;
+        color: #374151;
+      }
+
+      /* Bill To Grid */
+      .inv-section-grid {
+        display: flex;
+        gap: 20px;
+        align-items: stretch;
+        margin: 25px 0;
+      }
+
+      .inv-section-box {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        min-height: 180px;
+        padding: 20px;
+        border: 1px solid #ddd;
+        border-left: 5px solid #d4af37 !important;
+        box-sizing: border-box;
+      }
+
+      .inv-section-title {
+        font-size: 12px;
+        text-transform: uppercase;
+        color: #9a7007 !important;
+        letter-spacing: 1px;
+        margin: 0 0 10px 0;
+        font-weight: 700;
+      }
+
+      .inv-section-content {
+        font-size: 13px;
+        line-height: 1.8;
+        color: #444;
+      }
+
+      .inv-section-name {
+        font-weight: 700;
+        color: #1a1a2e;
+        margin-bottom: 8px;
+        font-size: 14px;
+      }
+
+      .inv-section-row {
+        display: flex;
+        align-items: flex-start;
+        margin-bottom: 6px;
+      }
+
+      .inv-section-row strong {
+        width: 110px;
+        flex-shrink: 0;
+        color: #666;
+      }
+
+      /* Items Table */
+      .inv-table {
+        width: 100%;
+        border-collapse: collapse;
+        table-layout: auto;
+      }
+
+      .inv-table thead {
+        background: linear-gradient(135deg, #8a6508, #d4af37) !important;
+        color: #ffffff;
+      }
+
+      .inv-table th {
+        color: #ffffff;
+        font-weight: 700;
+        padding: 10px;
+        border: 1px solid #b8860b;
+        text-align: center;
+        font-size: 12px;
+      }
+
+      .inv-table td {
+        border: 1px solid #dcdcdc;
+        padding: 10px;
+        text-align: center;
+        white-space: nowrap;
+        font-size: 13px;
+      }
+
+      .inv-table tbody tr:last-child td {
+        border-bottom: 2px solid #d4af37 !important;
+      }
+
+      .inv-table tbody tr:hover {
+        background: #fffaf0 !important;
+      }
+
+      .inv-amount {
+        white-space: nowrap;
+        text-align: right;
+        font-size: 13px;
+        font-weight: 700;
+        min-width: 100px;
+        color: #9a7007 !important;
+      }
+
+      /* Totals Section */
+      .inv-totals-section {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 25px;
+        margin-top: 25px;
+      }
+
+      .inv-notes-area {
+        padding: 16px;
+        background: #fdfbf6;
+        border-radius: 6px;
+        border: 1px solid #eee5d2;
+        border-left: 4px solid #d4af37 !important;
+      }
+
+      .inv-notes-title {
+        font-size: 12px;
+        text-transform: uppercase;
+        color: #9a7007 !important;
+        letter-spacing: 1px;
+        font-weight: 700;
+        margin-bottom: 8px;
+      }
+
+      .inv-notes-text {
+        font-size: 13px;
+        color: #666;
+        line-height: 1.6;
+        white-space: pre-line;
+      }
+
+      .inv-totals-right {
+        width: 310px;
+        flex-shrink: 0;
+      }
+
+      .inv-total-row {
+        display: flex;
+        justify-content: space-between;
+        padding: 8px 0;
+        border-bottom: 1px solid #e8e8e8;
+        font-size: 13px;
+      }
+
+      .inv-total-row.total-label {
+        font-weight: 700;
+        color: #9a7007 !important;
+        border-bottom: 2px solid #d4af37 !important;
+        padding: 10px 0;
+        margin-top: 6px;
+      }
+
+      .inv-total-row.grand-total {
+        background: linear-gradient(135deg, #8a6508, #d4af37) !important;
+        color: white;
+        padding: 14px 12px;
+        border-radius: 6px;
+        font-size: 16px;
+        font-weight: 900;
+        margin-top: 10px;
+        border-bottom: none;
+      }
+
+      .inv-total-label {
+        font-weight: 600;
+      }
+
+      .inv-total-amount {
+        min-width: 120px;
+        text-align: right;
+        white-space: nowrap;
+      }
+
+      /* Footer */
+      .inv-footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        margin-top: 30px;
+      }
+
+      .inv-footer-left {
+        font-size: 13px;
+        color: #666;
+        line-height: 1.8;
+      }
+
+      .inv-footer-section-title {
+        font-weight: 700;
+        color: #9a7007 !important;
+        margin-bottom: 8px;
+        font-size: 12px;
+        text-transform: uppercase;
+      }
+
+      .inv-signature-box {
+        border-top: 2px solid #1a1a2e;
+        padding-top: 15px;
+        margin-top: 30px;
+        text-align: center;
+        font-size: 12px;
+        font-weight: 700;
+        color: #1a1a2e;
+      }
+
+      .inv-signature-line {
+        min-height: 40px;
+      }
+
+      .inv-footer-right {
+        width: 140px !important;
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: center !important;
+        justify-content: flex-start !important;
+        text-align: center !important;
+      }
+
+      .inv-qr-label {
+        width: 100% !important;
+        margin: 0 0 8px 0 !important;
+        text-align: center !important;
+        color: #555555 !important;
+        font-size: 12px !important;
+        font-weight: 700 !important;
+        letter-spacing: 0.5px !important;
+      }
+
+      #qrcode {
+        width: 100px !important;
+        height: 100px !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        margin: 0 auto !important;
+        padding: 4px !important;
+        background: #ffffff !important;
+        border: 1px solid #d4af37 !important;
+        border-radius: 8px !important;
+        box-sizing: border-box !important;
+        overflow: hidden !important;
+      }
+
+      #qrcode canvas {
+        display: block !important;
+        width: 90px !important;
+        height: 90px !important;
+        max-width: 90px !important;
+        max-height: 90px !important;
+        margin: 0 auto !important;
+      }
+
+      #qrcode img {
+        display: none !important;
+        width: 0 !important;
+        height: 0 !important;
+      }
+
+      /* Print CSS */
+      @media print {
+        @page {
+          size: A4 portrait;
+          margin: 8mm;
+        }
+
+        html,
+        body {
+          width: 210mm !important;
+          height: 297mm !important;
+          margin: 0 !important;
+          padding: 0 !important;
+          overflow: hidden !important;
+          background: #fff !important;
+        }
+
+        body * {
+          visibility: hidden !important;
+        }
+
+        #invoicePreviewContent,
+        #invoicePreviewContent * {
+          visibility: visible !important;
+        }
+
+        #invoicePreviewContent {
+          position: absolute !important;
+          top: 0;
+          left: 0;
+          width: 194mm !important;
+          height: auto !important;
+          margin: 0 !important;
+          padding: 8mm !important;
+          box-shadow: none !important;
+          border: none !important;
+          background: #fff !important;
+        }
+
+        .modal,
+        .modal-dialog,
+        .modal-content,
+        .modal-body {
+          position: static !important;
+          overflow: visible !important;
+          max-height: none !important;
+          height: auto !important;
+        }
+
+        .modal-header,
+        .modal-footer,
+        .btn,
+        .btn-close,
+        .app-header,
+        .fab {
+          display: none !important;
+        }
+      }
+      .inv-notes-column {
+    width: 100% !important;
+    height: fit-content !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    align-self: start !important;
+}
+    </style>
+  </head>
+  <body>
+    <!-- LOADER OVERLAY -->
+    <div
+      id="loader"
+      style="
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.65);
+        z-index: 999999;
+        justify-content: center;
+        align-items: center;
+      "
+    >
+      <div
+        style="
+          background: white;
+          padding: 30px 40px;
+          border-radius: 16px;
+          text-align: center;
+          box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        "
+      >
+        <div class="spinner-border text-warning" role="status"></div>
+        <h4 style="margin-top: 15px; font-weight: 700; color: #1c1917">
+          Generating Invoice...
+        </h4>
+      </div>
+    </div>
+
+    <!-- APP HEADER -->
+    <header class="app-header">
+      <div class="container">
+        <div class="d-flex justify-content-between align-items-center">
+          <!-- Left Side -->
+          <div class="d-flex align-items-center gap-4">
+            <!-- Back Button -->
+            <button
+              class="back-dashboard-btn"
+              onclick="goToDashboard()"
+            >
+              <i class="bi bi-arrow-left-circle-fill"></i>
+              <span>Back to Dashboard</span>
+            </button>
+
+            <!-- Logo -->
+            <div class="d-flex align-items-center">
+              <div class="me-3">
+                <div
+                  class="header-logo d-flex align-items-center justify-content-center"
+                >
+                  <i class="bi bi-receipt-cutoff fs-2 text-warning"></i>
+                </div>
+              </div>
+              <div>
+                <h1 class="h3 mb-0 brand-font">INVOICE HUB</h1>
+                <span class="text-dim small"
+                  >THE FUTURE OF DIGITAL BILLING</span
+                >
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Side -->
+          <div class="text-end">
+            <div id="live-clock" class="fw-bold fs-5"></div>
+            <div class="text-dim small">Dashboard v4.0</div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <div class="container pb-5">
+      <div class="row">
+        <!-- LEFT PANEL: FORMS -->
+        <div class="col-lg-8">
+          <!-- 1. Company Information -->
+          <div class="glass-card">
+            <h5 class="brand-font mb-4">
+              <i class="bi bi-building me-2 text-warning"></i>Company
+              Information
+            </h5>
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label class="form-label text-dim small">Company Logo</label>
+                <input
+                  type="file"
+                  id="comp-logo"
+                  class="form-control glass-input"
+                  accept="image/*"
+                />
+                <img id="logo-preview" src="" alt="Logo Preview" />
+              </div>
+              <div class="col-md-6">
+                <label class="form-label text-dim small">Company Name</label>
+                <input
+                  type="text"
+                  id="comp-name"
+                  class="form-control glass-input"
+                  placeholder="e.g. Cyberdyne Systems Pvt Ltd"
+                />
+              </div>
+              <div class="col-md-6">
+                <label class="form-label text-dim small">GST Number</label>
+                <input
+                  type="text"
+                  id="comp-gst"
+                  class="form-control glass-input"
+                  placeholder="22AAAAA0000A1Z5"
+                  maxlength="15"
+                  style="text-transform: uppercase"
+                />
+                <div id="comp-gst-msg" class="mt-1"></div>
+              </div>
+              <div class="col-md-3">
+                <label class="form-label text-dim small">Phone</label>
+                <input
+                  type="text"
+                  id="comp-phone"
+                  class="form-control glass-input"
+                  placeholder="+91 98765 43210"
+                />
+              </div>
+              <div class="col-md-3">
+                <label class="form-label text-dim small">Email</label>
+                <input
+                  type="email"
+                  id="comp-email"
+                  class="form-control glass-input"
+                  placeholder="billing@company.com"
+                />
+              </div>
+              <div class="col-md-12">
+                <label class="form-label text-dim small">Website</label>
+                <input
+                  type="text"
+                  id="comp-web"
+                  class="form-control glass-input"
+                  placeholder="www.company.com"
+                />
+              </div>
+              <div class="col-12">
+                <label class="form-label text-dim small">Address</label>
+                <textarea
+                  id="comp-addr"
+                  class="form-control glass-input"
+                  rows="2"
+                  placeholder="Suite 400, Innovation Tower, Cyber City"
+                ></textarea>
+              </div>
+            </div>
+          </div>
+
+          <!-- 2. Customer Information -->
+          <div class="glass-card">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+              <h5 class="brand-font mb-0">
+                <i class="bi bi-person-badge me-2 text-warning"></i>Customer
+                Information
+              </h5>
+              <span
+                class="badge bg-warning text-dark rounded-pill px-3 py-2 fw-bold"
+                id="cust-id-display"
+                >CUST-001</span
+              >
+            </div>
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label class="form-label text-dim small">Customer Name</label>
+                <select
+                  id="cust-name"
+                  class="form-select glass-input"
+                  onchange="loadCustomerDetails()"
+                >
+                  <option value="">Select Customer</option>
+                </select>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label text-dim small">Phone</label>
+                <input
+                  type="text"
+                  id="cust-phone"
+                  class="form-control glass-input"
+                  placeholder="+91 91234 56789"
+                />
+              </div>
+              <div class="col-md-6">
+                <label class="form-label text-dim small">Email</label>
+                <input
+                  type="email"
+                  id="cust-email"
+                  class="form-control glass-input"
+                  placeholder="client@example.com"
+                />
+              </div>
+              <div class="col-md-6">
+                <label class="form-label text-dim small">GST Number</label>
+                <input
+                  type="text"
+                  id="cust-gst"
+                  class="form-control glass-input"
+                  placeholder="27BBBBB1111B1Z2"
+                  maxlength="15"
+                  style="text-transform: uppercase"
+                />
+                <div id="cust-gst-msg" class="mt-1"></div>
+              </div>
+              <div class="col-12">
+                <label class="form-label text-dim small">Address</label>
+                <textarea
+                  id="cust-addr"
+                  class="form-control glass-input"
+                  rows="2"
+                  placeholder="123 Corporate Way, Commerce Park"
+                ></textarea>
+              </div>
+            </div>
+          </div>
+
+          <!-- 3. Invoice Details -->
+          <div class="glass-card">
+            <h5 class="brand-font mb-4">
+              <i class="bi bi-file-earmark-text me-2 text-warning"></i>Invoice
+              Details
+            </h5>
+            <div class="row g-3">
+              <div class="col-md-3">
+                <label class="form-label text-dim small">Invoice #</label>
+                <input
+                  type="text"
+                  id="inv-number"
+                  class="form-control glass-input fw-bold"
+                  readonly
+                />
+              </div>
+              <div class="col-md-3">
+                <label class="form-label text-dim small">Invoice Date</label>
+                <input
+                  type="date"
+                  id="inv-date"
+                  class="form-control glass-input"
+                />
+              </div>
+              <div class="col-md-3">
+                <label class="form-label text-dim small">Due Date</label>
+                <input
+                  type="date"
+                  id="inv-due"
+                  class="form-control glass-input"
+                />
+              </div>
+             <div class="col-md-3">
+  <label class="form-label text-dim small">Status</label>
+<select id="inv-status" class="form-select glass-input">
+    <option value="paid">Paid</option>
+    <option value="issued">Unpaid</option>
+    <option value="draft">Draft</option>
+</select>
+</div>
+              <div class="col-md-6">
+                <label class="form-label text-dim small">GST Type</label>
+                <select
+                  id="gst-type"
+                  class="form-select glass-input"
+                  onchange="calculateTotals()"
+                >
+                  <option value="cgst_sgst">CGST + SGST (Intra-State)</option>
+                  <option value="igst">IGST (Inter-State)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- 4. Products Table -->
+          <div class="glass-card products-card">
+            <div class="products-header">
+              <div class="products-title">
+                <div class="products-icon">
+                  <i class="bi bi-grid-3x3-gap-fill"></i>
+                </div>
+                <h5 class="brand-font mb-0">Products & Services</h5>
+              </div>
+              <button class="glass-add-btn" onclick="addRow()">
+                <i class="bi bi-plus-lg"></i>
+                Add Row
+              </button>
+            </div>
+            <div class="table-responsive">
+              <table class="table" id="prod-table">
+                <thead>
+                  <tr>
+                    <th width="40">#</th>
+                    <th>Product / Service</th>
+                    <th width="110">HSN/SAC</th>
+                    <th width="80">Qty</th>
+                    <th width="90">Unit</th>
+                    <th width="120">Price (₹)</th>
+                    <th width="80">Disc%</th>
+                    <th width="90">GST%</th>
+                    <th width="130">Amount</th>
+                    <th width="40"></th>
+                  </tr>
+                </thead>
+                <tbody id="prod-tbody">
+                  <!-- Dynamic Rows -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- 5. Payment & Notes -->
+          <div class="row">
+            <div class="col-md-6">
+              <div class="glass-card h-100">
+                <h6 class="brand-font mb-3">Payment Method</h6>
+                <ul class="nav nav-pills mb-3" id="pills-tab" role="tablist">
+                  <li class="nav-item">
+                    <button
+                      class="nav-link active"
+                      data-bs-toggle="pill"
+                      data-bs-target="#tab-cash"
+                      onclick="setPayMethod('Cash')"
+                    >
+                      Cash
+                    </button>
+                  </li>
+                  <li class="nav-item">
+                    <button
+                      class="nav-link"
+                      data-bs-toggle="pill"
+                      data-bs-target="#tab-upi"
+                      onclick="setPayMethod('UPI')"
+                    >
+                      UPI
+                    </button>
+                  </li>
+                  <li class="nav-item">
+                    <button
+                      class="nav-link"
+                      data-bs-toggle="pill"
+                      data-bs-target="#tab-card"
+                      onclick="setPayMethod('Card')"
+                    >
+                      Card
+                    </button>
+                  </li>
+                  <li class="nav-item">
+                    <button
+                      class="nav-link"
+                      data-bs-toggle="pill"
+                      data-bs-target="#tab-bank"
+                      onclick="setPayMethod('Bank')"
+                    >
+                      Bank
+                    </button>
+                  </li>
+                </ul>
+                <div class="tab-content" id="pills-tabContent">
+                  <div class="tab-pane fade show active" id="tab-cash">
+                    <p class="text-dim small mb-0">Physical cash transaction.</p>
+                  </div>
+                  <div class="tab-pane fade" id="tab-upi">
+                    <input
+                      type="text"
+                      id="pay-upi-id"
+                      class="form-control glass-input mb-2"
+                      placeholder="UPI ID / VPA (e.g., company@upi)"
+                    />
+                  </div>
+                  <div class="tab-pane fade" id="tab-card">
+                    <select id="cardType" class="form-select glass-input mb-2">
+                      <option value="">Select Card Type</option>
+                      <option value="Visa">💳 Visa</option>
+                      <option value="MasterCard">💳 MasterCard</option>
+                      <option value="RuPay">💳 RuPay</option>
+                      <option value="American Express">💳 American Express</option>
+                      <option value="Discover">💳 Discover</option>
+                    </select>
+                    <input
+                      type="text"
+                      id="cardNumber"
+                      class="form-control glass-input"
+                      placeholder="Last 4 Digits"
+                      maxlength="4"
+                    />
+                  </div>
+                  <div class="tab-pane fade" id="tab-bank">
+                    <input
+                      type="text"
+                      id="bank-holder"
+                      class="form-control glass-input mb-2"
+                      placeholder="Account Holder Name"
+                    />
+                    <input
+                      type="text"
+                      id="bank-account"
+                      class="form-control glass-input mb-2"
+                      placeholder="Account Number"
+                    />
+                    <input
+                      type="text"
+                      id="bank-ifsc"
+                      class="form-control glass-input"
+                      placeholder="IFSC Code"
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="glass-card h-100">
+                <h6 class="brand-font mb-3">Notes & Terms</h6>
+                <textarea
+                  id="inv-notes"
+                  class="form-control glass-input mb-2"
+                  rows="2"
+                  placeholder="Additional notes for client..."
+                ></textarea>
+                <textarea
+                  id="inv-terms"
+                  class="form-control glass-input"
+                  rows="2"
+                  placeholder="Terms & Conditions (e.g. Payment due in 7 days)..."
+                ></textarea>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT PANEL: SUMMARY & ACTIONS -->
+        <div class="col-lg-4">
+          <div class="sticky-top" style="top: 30px">
+            <!-- Main Totals -->
+            <div class="glass-card text-center py-4">
+              <div class="stat-label">GRAND TOTAL</div>
+              <div class="display-6 fw-bold text-dark mb-2" id="total-grand">
+                ₹ 0.00
+              </div>
+              <div class="stat-label">
+                GST Amount: <span class="fw-bold text-warning" id="total-gst-top">₹ 0.00</span>
+              </div>
+            </div>
+
+            <!-- Breakdown -->
+            <div class="glass-card">
+              <h6 class="brand-font mb-3">Calculation Breakdown</h6>
+              <div class="d-flex justify-content-between mb-2">
+                <span class="text-dim">Gross Subtotal:</span>
+                <span id="break-gross">₹ 0.00</span>
+              </div>
+              <div class="d-flex justify-content-between mb-2">
+                <span class="text-dim">Total Discount:</span>
+                <span class="text-danger" id="break-disc">- ₹ 0.00</span>
+              </div>
+              <div
+                class="d-flex justify-content-between mb-2 border-top border-secondary-subtle pt-2"
+              >
+                <span class="text-dim">Taxable Amount:</span>
+                <span class="fw-bold" id="break-taxable">₹ 0.00</span>
+              </div>
+              <div class="d-flex justify-content-between mb-2" id="cgst-row">
+                <span class="text-dim">CGST:</span>
+                <span id="break-cgst">₹ 0.00</span>
+              </div>
+              <div class="d-flex justify-content-between mb-2" id="sgst-row">
+                <span class="text-dim">SGST:</span>
+                <span id="break-sgst">₹ 0.00</span>
+              </div>
+              <div class="d-flex justify-content-between mb-2" id="igst-row" style="display: none;">
+                <span class="text-dim">IGST:</span>
+                <span id="break-igst">₹ 0.00</span>
+              </div>
+            </div>
+
+            <!-- Stats -->
+            <div class="row g-2 mb-4">
+              <div class="col-6">
+                <div class="stat-card">
+                  <div class="stat-label">Total Items</div>
+                  <div class="stat-value" id="total-items">0</div>
+                </div>
+              </div>
+              <div class="col-6">
+                <div class="stat-card">
+                  <div class="stat-label">Avg. GST</div>
+                  <div class="stat-value" id="avg-gst">0%</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <button
+              class="btn btn-neon generate-btn w-100 mb-3 py-3"
+              onclick="generateInvoice()"
+            >
+              <i class="bi bi-check-circle-fill me-2"></i>
+              GENERATE INVOICE
+            </button>
+
+            <div class="row g-2">
+              <div class="col-4">
+                <button
+                  class="btn print-btn w-100 py-2"
+                  onclick="window.print()"
+                  title="Print Invoice"
+                >
+                  <i class="bi bi-printer-fill fs-5"></i>
+                </button>
+              </div>
+              <div class="col-4">
+                <button
+                  class="btn pdf-btn w-100 py-2"
+                  onclick="exportPDF()"
+                  title="Download PDF"
+                >
+                  <i class="bi bi-file-earmark-pdf-fill fs-5"></i>
+                </button>
+              </div>
+              <div class="col-4">
+                <button
+                  class="btn csv-btn w-100 py-2"
+                  onclick="exportCSV()"
+                  title="Export CSV"
+                >
+                  <i class="bi bi-file-earmark-excel-fill fs-5"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Floating Add Button -->
+    <div class="fab" onclick="addRow()" title="Add Row">
+      <i class="bi bi-plus-lg"></i>
+    </div>
+
+    <!-- INVOICE PREVIEW MODAL -->
+    <div class="modal fade" id="invoiceModal" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog modal-xl">
+        <div class="modal-content border-0">
+          <div class="modal-header">
+            <h5 class="modal-title brand-font text-white">
+              <i class="bi bi-file-earmark-check me-2"></i>Invoice Preview
+            </h5>
+            <button
+              type="button"
+              class="btn-close btn-close-white"
+              data-bs-dismiss="modal"
+              aria-label="Close"
+            ></button>
+          </div>
+          <div class="modal-body p-0">
+            <div id="invoicePreviewContent">
+              <!-- Content Generated by JS -->
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button
+              type="button"
+              class="btn btn-secondary px-4"
+              data-bs-dismiss="modal"
+            >
+              Close
+            </button>
+            <button type="button" class="btn btn-warning text-dark fw-bold px-4" onclick="exportPDF()">
+              <i class="bi bi-download me-1"></i> Download PDF
+            </button>
+            <button type="button" class="btn btn-dark px-4" onclick="window.print()">
+              <i class="bi bi-printer me-1"></i> Print
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+      /**
+       * Invoice Hub - Complete & Robust JS Controller
+       */
+
+      // Sample Default Data (Fallback if backend API server is offline)
+      const DEFAULT_CUSTOMERS = [
+        { id: 1, full_name: "Acme Corporation", phone: "+91 98765 00001", email: "contact@acme.com", gst_number: "27AAACA1234A1Z1", address: "101 Industrial Estate", city: "Mumbai", state: "Maharashtra", pincode: "400001" },
+        { id: 2, full_name: "Global Tech Solutions", phone: "+91 98765 00002", email: "billing@globaltech.io", gst_number: "29BBBGB5678B1Z3", address: "42 IT Park, Electronic City", city: "Bengaluru", state: "Karnataka", pincode: "560100" },
+        { id: 3, full_name: "Apex Retailers Ltd", phone: "+91 98765 00003", email: "accounts@apexretail.com", gst_number: "07CCCAC9012C1Z5", address: "88 Connaught Place", city: "New Delhi", state: "Delhi", pincode: "110001" }
+      ];
+
+      const DEFAULT_PRODUCTS = [
+        { id: 101, product_name: "Web Development Services", price: 25000, gst: 18, hsn_code: "998314", unit: "Pcs" },
+        { id: 102, product_name: "Cloud Hosting & Maintenance", price: 5000, gst: 18, hsn_code: "998315", unit: "Pack" },
+        { id: 103, product_name: "UI/UX Design Package", price: 15000, gst: 18, hsn_code: "998313", unit: "Set" },
+        { id: 104, product_name: "Hardware Consultation & Setup", price: 8000, gst: 18, hsn_code: "998319", unit: "Unit" },
+        { id: 105, product_name: "Software License (Annual)", price: 12000, gst: 18, hsn_code: "997331", unit: "Pcs" }
+      ];
+
+      let customersData = [];
+      let productsData = [];
+      let invoiceData = {
+        payMethod: "Cash",
+        logoData: ""
+      };
+
+      const GST_REGEX = /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/;
+
+      document.addEventListener("DOMContentLoaded", () => {
+        initInputs();
+        startClock();
+        loadCustomers();
+        loadLocalCompanyDetails();
+        
+        // Populate first row
+        addRow();
+        calculateTotals();
+      });
+
+      function goToDashboard() {
+        window.location.href = "dashboard.html";
+      }
+
+      function startClock() {
+        const clockEl = document.getElementById("live-clock");
+        const updateTime = () => {
+          if (clockEl) clockEl.innerText = new Date().toLocaleTimeString();
+        };
+        updateTime();
+        setInterval(updateTime, 1000);
+      }
+
+      function initInputs() {
+        if (!getVal("inv-number")) setVal("inv-number", generateInvoiceNumber());
+        if (!getVal("inv-date")) setVal("inv-date", new Date().toISOString().split("T")[0]);
+        if (!getVal("inv-due")) {
+          const dueDate = new Date();
+          dueDate.setDate(dueDate.getDate() + 14);
+          setVal("inv-due", dueDate.toISOString().split("T")[0]);
+        }
+
+        // GST Validation Watchers
+        const compGstEl = document.getElementById("comp-gst");
+        if (compGstEl) {
+          compGstEl.addEventListener("input", (e) => validateGST(e.target, "comp-gst-msg"));
+        }
+        const custGstEl = document.getElementById("cust-gst");
+        if (custGstEl) {
+          custGstEl.addEventListener("input", (e) => validateGST(e.target, "cust-gst-msg"));
+        }
+
+        // Auto-save input changes
+        document.querySelectorAll("input, textarea, select").forEach((el) => {
+          el.addEventListener("input", () => {
+            saveLocal();
+            if (el.closest("#prod-tbody")) calculateTotals();
+          });
+        });
+
+        // Logo handling
+        const logoInput = document.getElementById("comp-logo");
+        if (logoInput) logoInput.addEventListener("change", handleLogo);
+      }
+
+      function handleLogo(e) {
+        const file = e.target.files[0];
+        if (file) {
+          const reader = new FileReader();
+          reader.onload = (f) => {
+            invoiceData.logoData = f.target.result;
+            const prev = document.getElementById("logo-preview");
+            if (prev) {
+              prev.src = f.target.result;
+              prev.style.display = "block";
+            }
+            saveLocal();
+          };
+          reader.readAsDataURL(file);
+        }
+      }
+
+      function setPayMethod(val) {
+        invoiceData.payMethod = val;
+        saveLocal();
+      }
+
+      async function loadCustomers() {
+        const select = document.getElementById("cust-name");
+        if (!select) return;
+
+        select.innerHTML = '<option value="">Select Customer</option>';
+
+        try {
+          const token = localStorage.getItem("accessToken");
+          const orgResponse = await fetch("/api/v1/organizations/", {
+    method: "GET",
+    headers: {
+        "Authorization": `Bearer ${token}`
+    }
+});
+
+if (!orgResponse.ok) {
+    throw new Error("Failed to load organization.");
+}
+
+const organizations = await orgResponse.json();
+
+const organizationList =
+    Array.isArray(organizations)
+        ? organizations
+        : organizations.results || organizations.organizations || [];
+
+if (!organizationList.length) {
+    throw new Error("No organization found for this user.");
+}
+
+const organizationId = organizationList[0].id;
+
+console.log("Using organization:", organizationId);
+          if (token) {
+            const response = await fetch("/api/customers/", {
+              headers: { "Authorization": `Bearer ${token}` }
+            });
+           if (response.ok) {
+    const data = await response.json();
+
+    customersData = Array.isArray(data)
+        ? data
+        : (data.results || []);
+} else {
+    customersData = DEFAULT_CUSTOMERS;
+}
+          } else {
+            customersData = DEFAULT_CUSTOMERS;
+          }
+        } catch (error) {
+          console.warn("API Offline, using default customer list:", error);
+          customersData = DEFAULT_CUSTOMERS;
+        }
+
+        customersData.forEach((cust) => {
+          select.innerHTML += `<option value="${cust.id}">${cust.full_name}</option>`;
+        });
+      }
+
+      function loadCustomerDetails() {
+        const select = document.getElementById("cust-name");
+        if (!select) return;
+        const id = select.value;
+
+        if (!id) {
+          setVal("cust-phone", "");
+          setVal("cust-email", "");
+          setVal("cust-gst", "");
+          setVal("cust-addr", "");
+          setHtml("cust-id-display", "CUST-001");
+          return;
+        }
+
+        const customer = customersData.find((c) => String(c.id) === String(id));
+        if (customer) {
+          setVal("cust-phone", customer.phone || "");
+          setVal("cust-email", customer.email || "");
+          setVal("cust-gst", customer.gst_number || "");
+          
+          let addrParts = [customer.address, customer.city, customer.state, customer.pincode].filter(Boolean);
+          setVal("cust-addr", addrParts.join(", ") || "");
+          setHtml("cust-id-display", "CUST-" + String(customer.id).padStart(3, "0"));
+          validateGST(document.getElementById("cust-gst"), "cust-gst-msg");
+        }
+      }
+
+      async function populateProductOptions(selectElement) {
+        if (!selectElement) return;
+
+        selectElement.innerHTML = `<option value="">Select Product</option>`;
+
+        if (productsData.length === 0) {
+          try {
+            const token = localStorage.getItem("accessToken");
+            if (token) {
+              const res = await fetch("/api/products/", {
+                headers: { "Authorization": `Bearer ${token}` }
+              });
+             if (res.ok) {
+    const data = await res.json();
+
+    productsData = Array.isArray(data)
+        ? data
+        : (data.results || []);
+} else {
+                productsData = DEFAULT_PRODUCTS;
+              }
+            } else {
+              productsData = DEFAULT_PRODUCTS;
+            }
+          } catch (e) {
+            productsData = DEFAULT_PRODUCTS;
+          }
+        }
+
+        productsData.forEach((p) => {
+          selectElement.innerHTML += `
+            <option
+              value="${p.id}"
+              data-price="${p.price}"
+              data-gst="${p.gst}"
+              data-hsn="${p.hsn_code || p.hsn || ''}"
+              data-unit="${p.unit || 'Pcs'}"
+            >
+              ${p.product_name}
+            </option>
+          `;
+        });
+      }
+
+      function addRow() {
+        const tbody = document.getElementById("prod-tbody");
+        if (!tbody) return;
+
+        const rowId = "row-" + Date.now() + "-" + Math.random().toString(36).substring(2, 6);
+        const tr = document.createElement("tr");
+        tr.id = rowId;
+        tr.innerHTML = `
+          <td class="row-index text-center fw-bold"></td>
+          <td>
+            <select class="form-select glass-input item-product p-1">
+              <option value="">Select Product</option>
+            </select>
+          </td>
+          <td><input type="text" class="form-control glass-input p-1 item-hsn" placeholder="HSN/SAC"></td>
+          <td><input type="number" class="form-control glass-input p-1 item-qty text-center" value="1" min="1"></td>
+          <td>
+            <select class="form-select glass-input p-1 item-unit">
+              <option selected>Pcs</option>
+              <option>Piece</option>
+              <option>Kg</option>
+              <option>Gram</option>
+              <option>Litre</option>
+              <option>Box</option>
+              <option>Pack</option>
+              <option>Set</option>
+              <option>Unit</option>
+            </select>
+          </td>
+          <td><input type="number" class="form-control glass-input p-1 item-price text-end" value="0" placeholder="0.00"></td>
+          <td><input type="number" class="form-control glass-input p-1 item-disc text-center" value="0" placeholder="0"></td>
+          <td>
+            <select class="form-select glass-input p-1 item-gst text-center">
+              <option value="0">0%</option>
+              <option value="5">5%</option>
+              <option value="12">12%</option>
+              <option value="18" selected>18%</option>
+              <option value="28">28%</option>
+            </select>
+          </td>
+          <td class="fw-bold item-amt">₹ 0.00</td>
+          <td class="text-center">
+            <button class="btn btn-link text-danger p-0 border-0 fs-5" onclick="removeRow('${rowId}')" title="Delete Row">
+              <i class="bi bi-trash"></i>
+            </button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+
+        const prodSelect = tr.querySelector(".item-product");
+        populateProductOptions(prodSelect);
+
+        prodSelect.addEventListener("change", function () {
+          const option = this.options[this.selectedIndex];
+          if (option && option.dataset) {
+            if (option.dataset.hsn) tr.querySelector(".item-hsn").value = option.dataset.hsn;
+            if (option.dataset.price) tr.querySelector(".item-price").value = option.dataset.price;
+            if (option.dataset.gst) tr.querySelector(".item-gst").value = option.dataset.gst;
+            if (option.dataset.unit) tr.querySelector(".item-unit").value = option.dataset.unit;
+          }
+          calculateTotals();
+        });
+
+        tr.querySelectorAll("input, select").forEach((el) => {
+          el.addEventListener("input", calculateTotals);
+          el.addEventListener("change", calculateTotals);
+        });
+
+        updateIndices();
+        calculateTotals();
+      }
+
+      function removeRow(id) {
+        const row = document.getElementById(id);
+        if (row) row.remove();
+        updateIndices();
+        calculateTotals();
+      }
+
+      function updateIndices() {
+        document.querySelectorAll(".row-index").forEach((el, i) => {
+          el.innerText = i + 1;
+        });
+      }
+
+      function calculateTotals() {
+        let gross = 0;
+        let totalDisc = 0;
+        let taxableTotal = 0;
+        let totalGST = 0;
+        let itemCount = 0;
+        let gstSum = 0;
+        let validRows = 0;
+
+        document.querySelectorAll("#prod-tbody tr").forEach((tr) => {
+          const qty = parseFloat(tr.querySelector(".item-qty")?.value) || 0;
+          const price = parseFloat(tr.querySelector(".item-price")?.value) || 0;
+          const discPerc = parseFloat(tr.querySelector(".item-disc")?.value) || 0;
+          const gstPerc = parseFloat(tr.querySelector(".item-gst")?.value) || 0;
+
+          const base = qty * price;
+          const discAmt = base * (discPerc / 100);
+          const taxable = base - discAmt;
+          const gstAmt = taxable * (gstPerc / 100);
+          const rowTotal = taxable + gstAmt;
+
+          const amtEl = tr.querySelector(".item-amt");
+          if (amtEl) amtEl.innerText = "₹ " + rowTotal.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+          gross += base;
+          totalDisc += discAmt;
+          taxableTotal += taxable;
+          totalGST += gstAmt;
+
+          if (qty > 0 && price > 0) {
+            itemCount += qty;
+            gstSum += gstPerc;
+            validRows++;
+          }
+        });
+
+        const grand = taxableTotal + totalGST;
+        const avgGst = validRows > 0 ? (gstSum / validRows).toFixed(1) : "0.0";
+
+        setHtml("total-grand", "₹ " + grand.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
+        setHtml("total-gst-top", "₹ " + totalGST.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
+        setHtml("break-gross", "₹ " + gross.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
+        setHtml("break-disc", "- ₹ " + totalDisc.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
+        setHtml("break-taxable", "₹ " + taxableTotal.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
+        setHtml("total-items", itemCount);
+        setHtml("avg-gst", avgGst + "%");
+
+        const gstType = getVal("gst-type");
+        const cgstRow = document.getElementById("cgst-row");
+        const sgstRow = document.getElementById("sgst-row");
+        const igstRow = document.getElementById("igst-row");
+
+        if (gstType === "igst") {
+          if (cgstRow) cgstRow.style.display = "none";
+          if (sgstRow) sgstRow.style.display = "none";
+          if (igstRow) igstRow.style.display = "flex";
+          setHtml("break-igst", "₹ " + totalGST.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
+        } else {
+          if (cgstRow) cgstRow.style.display = "flex";
+          if (sgstRow) sgstRow.style.display = "flex";
+          if (igstRow) igstRow.style.display = "none";
+          const halfGst = totalGST / 2;
+          setHtml("break-cgst", "₹ " + halfGst.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
+          setHtml("break-sgst", "₹ " + halfGst.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
+        }
+      }
+
+      function validateGST(el, msgId) {
+        if (!el) return;
+        const val = el.value.trim().toUpperCase();
+        const msg = document.getElementById(msgId);
+        if (!msg) return;
+
+        if (!val) {
+          msg.innerHTML = "";
+          return;
+        }
+
+        if (GST_REGEX.test(val)) {
+          msg.innerHTML = '<span class="gst-valid"><i class="bi bi-check-circle-fill me-1"></i>Valid GSTIN</span>';
+        } else {
+          msg.innerHTML = '<span class="gst-invalid"><i class="bi bi-exclamation-triangle-fill me-1"></i>Invalid GSTIN Format</span>';
+        }
+      }
+
+      function cleanAmount(str) {
+        return (str || "").replace(/₹/g, "Rs.").replace(/\s+/g, " ").trim();
+      }
+
+      function buildQRData(compact) {
+        const custSelect = document.getElementById("cust-name");
+        const custName = custSelect && custSelect.selectedOptions.length > 0 ? custSelect.selectedOptions[0].text : "Customer";
+
+        if (compact) {
+          return [
+            `Invoice: ${getVal("inv-number")}`,
+            `Date: ${getVal("inv-date")}`,
+            `Total: ${cleanAmount(getHtml("total-grand"))}`
+          ].join("\n");
+        }
+
+        return [
+          `Invoice No: ${getVal("inv-number")}`,
+          `Date: ${getVal("inv-date")}`,
+          `Due Date: ${getVal("inv-due")}`,
+          `From: ${getVal("comp-name") || "Invoice Hub Seller"}`,
+          `GSTIN: ${getVal("comp-gst")}`,
+          `Bill To: ${custName}`,
+          `Grand Total: ${cleanAmount(getHtml("total-grand"))}`,
+          `Status: ${getVal("inv-status")}`
+        ].join("\n");
+      }
+
+      function safeMakeQRCode(container, size) {
+        if (!container) return;
+        container.innerHTML = "";
+        try {
+          new QRCode(container, {
+            text: buildQRData(false),
+            width: size,
+            height: size,
+            correctLevel: QRCode.CorrectLevel.L
+          });
+        } catch (e) {
+          container.innerHTML = "";
+          try {
+            new QRCode(container, {
+              text: buildQRData(true),
+              width: size,
+              height: size,
+              correctLevel: QRCode.CorrectLevel.L
+            });
+          } catch (e2) {
+            container.innerHTML = "";
+            new QRCode(container, {
+              text: getVal("inv-number"),
+              width: size,
+              height: size,
+              correctLevel: QRCode.CorrectLevel.L
+            });
+          }
+        }
+
+        // Remove extra img tag generated by qrcode.js to keep only the canvas element neatly centered
+        const img = container.querySelector("img");
+        if (img) {
+          img.remove();
+        }
+        const canvas = container.querySelector("canvas");
+        if (canvas) {
+          canvas.style.display = "block";
+          canvas.style.margin = "0 auto";
+        }
+      }
+
+      function showLoader() {
+        const loader = document.getElementById("loader");
+        if (loader) loader.style.display = "flex";
+      }
+
+      function hideLoader() {
+        const loader = document.getElementById("loader");
+        if (loader) loader.style.display = "none";
+      }
+
+      async function generateInvoice() {
+        calculateTotals();
+        showLoader();
+
+        const preview = document.getElementById("invoicePreviewContent");
+      const status = getVal("inv-status");
+
+const statusClass =
+    status === "paid"
+        ? "inv-status-paid"
+        : status === "unpaid"
+        ? "inv-status-unpaid"
+        : "inv-status-draft";
+
+        let rowsHtml = "";
+        document.querySelectorAll("#prod-tbody tr").forEach((tr, i) => {
+          const prodSel = tr.querySelector(".item-product");
+          const desc = prodSel && prodSel.selectedOptions.length > 0 ? prodSel.selectedOptions[0].text : "Item";
+          const hsn = tr.querySelector(".item-hsn")?.value || "-";
+          const qty = tr.querySelector(".item-qty")?.value || "1";
+          const unit = tr.querySelector(".item-unit")?.value || "Pcs";
+          const price = tr.querySelector(".item-price")?.value || "0";
+          const disc = tr.querySelector(".item-disc")?.value || "0";
+          const gst = tr.querySelector(".item-gst")?.value || "18";
+          const amt = tr.querySelector(".item-amt")?.innerText || "₹ 0.00";
+
+          if (parseFloat(qty) > 0 && parseFloat(price) >= 0) {
+            rowsHtml += `
+              <tr>
+                <td>${i + 1}</td>
+                <td style="text-align: left; font-weight: 600;">${desc}</td>
+                <td>${hsn}</td>
+                <td>${qty} ${unit}</td>
+                <td class="inv-amount">₹ ${parseFloat(price).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+                <td class="inv-amount">${disc}%</td>
+                <td class="inv-amount">${gst}%</td>
+                <td class="inv-amount">${amt}</td>
+              </tr>
+            `;
+          }
+        });
+
+        const grandTotal = getHtml("total-grand");
+        const totalGST = getHtml("total-gst-top");
+        const taxableAmount = getHtml("break-taxable");
+        const gstType = getVal("gst-type");
+
+        const custSel = document.getElementById("cust-name");
+        const custName = custSel && custSel.selectedOptions.length > 0 ? custSel.selectedOptions[0].text : "CUSTOMER";
+
+        preview.innerHTML = `
+          <!-- INVOICE HEADER -->
+          <div class="inv-header">
+            <div>
+              ${invoiceData.logoData ? `<img src="${invoiceData.logoData}" class="inv-company-logo">` : ""}
+              <p class="inv-company-name">${getVal("comp-name") || "INVOICE HUB ENTERPRISE"}</p>
+              <div class="inv-company-info">
+                <div><strong>Address:</strong> ${getVal("comp-addr") || "Not Provided"}</div>
+                <div><strong>GSTIN:</strong> ${getVal("comp-gst") || "N/A"}</div>
+                <div><strong>Phone:</strong> ${getVal("comp-phone") || "N/A"}</div>
+                <div><strong>Email:</strong> ${getVal("comp-email") || "N/A"}</div>
+                <div><strong>Website:</strong> ${getVal("comp-web") || "N/A"}</div>
+              </div>
+            </div>
+            <div class="inv-header-right">
+              <h1 class="inv-invoice-title">INVOICE</h1>
+              <div class="inv-header-details">
+                <div class="inv-header-detail-row">
+                  <span class="inv-header-detail-label">Invoice No.:</span>
+                  <span class="inv-header-detail-value" style="font-size: 15px;">${getVal("inv-number")}</span>
+                </div>
+                <div class="inv-header-detail-row">
+                  <span class="inv-header-detail-label">Date:</span>
+                  <span class="inv-header-detail-value">${getVal("inv-date")}</span>
+                </div>
+                <div class="inv-header-detail-row">
+                  <span class="inv-header-detail-label">Due Date:</span>
+                  <span class="inv-header-detail-value">${getVal("inv-due")}</span>
+                </div>
+                <div style="margin-top: 10px;">
+                <span class="inv-status-badge ${statusClass}">
+    ${status.toUpperCase()}
+</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- BILL TO AND PAYMENT DETAILS -->
+          <div class="inv-section-grid">
+            <div class="inv-section-box">
+              <p class="inv-section-title">Bill To</p>
+              <div class="inv-section-content">
+                <div class="inv-section-name">${custName}</div>
+                <div class="inv-section-row"><strong>Address:</strong> ${getVal("cust-addr") || "N/A"}</div>
+                <div class="inv-section-row"><strong>Phone:</strong> ${getVal("cust-phone") || "N/A"}</div>
+                <div class="inv-section-row"><strong>Email:</strong> ${getVal("cust-email") || "N/A"}</div>
+                <div class="inv-section-row"><strong>GSTIN:</strong> ${getVal("cust-gst") || "N/A"}</div>
+              </div>
+            </div>
+            <div class="inv-section-box">
+              <p class="inv-section-title">Payment Information</p>
+              <div class="inv-section-content">
+                <div class="inv-section-row"><strong>Method:</strong> ${invoiceData.payMethod}</div>
+                ${invoiceData.payMethod === "UPI" ? `<div class="inv-section-row"><strong>UPI ID:</strong> ${getVal("pay-upi-id") || "N/A"}</div>` : ""}
+                ${invoiceData.payMethod === "Card" ? `<div class="inv-section-row"><strong>Card Type:</strong> ${getVal("cardType") || "Card"} (Ending in ${getVal("cardNumber") || "****"})</div>` : ""}
+                ${invoiceData.payMethod === "Bank" ? `
+                  <div class="inv-section-row"><strong>Account Holder:</strong> ${getVal("bank-holder") || "N/A"}</div>
+                  <div class="inv-section-row"><strong>Account No.:</strong> ${getVal("bank-account") || "N/A"}</div>
+                  <div class="inv-section-row"><strong>IFSC:</strong> ${getVal("bank-ifsc") || "N/A"}</div>
+                ` : ""}
+              </div>
+            </div>
+          </div>
+
+          <!-- ITEMS TABLE -->
+          <table class="inv-table">
+            <thead>
+              <tr>
+                <th style="width: 5%;">#</th>
+                <th style="width: 28%; text-align: left;">Description</th>
+                <th style="width: 10%;">HSN/SAC</th>
+                <th style="width: 10%;">Qty</th>
+                <th style="width: 14%;">Price</th>
+                <th style="width: 8%;">Disc</th>
+                <th style="width: 10%;">GST</th>
+                <th style="width: 15%;">Total</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${rowsHtml || '<tr><td colspan="8">No products added</td></tr>'}
+            </tbody>
+          </table>
+
+          <!-- TOTALS AND NOTES -->
+         <div class="inv-totals-section">
+    <div class="inv-notes-column">
+              ${getVal("inv-notes") ? `
+                <div class="inv-notes-area">
+                  <p class="inv-notes-title">Notes</p>
+                  <p class="inv-notes-text">${getVal("inv-notes")}</p>
+                </div>
+              ` : ""}
+              ${getVal("inv-terms") ? `
+                <div class="inv-notes-area" style="margin-top: 12px;">
+                  <p class="inv-notes-title">Terms & Conditions</p>
+                  <p class="inv-notes-text">${getVal("inv-terms")}</p>
+                </div>
+              ` : ""}
+            </div>
+
+            <div class="inv-totals-right">
+              <div class="inv-total-row">
+                <span class="inv-total-label">Subtotal:</span>
+                <span class="inv-total-amount">${getHtml("break-gross")}</span>
+              </div>
+              <div class="inv-total-row">
+                <span class="inv-total-label">Discount:</span>
+                <span class="inv-total-amount">${getHtml("break-disc")}</span>
+              </div>
+              <div class="inv-total-row">
+                <span class="inv-total-label">Taxable Amount:</span>
+                <span class="inv-total-amount">${taxableAmount}</span>
+              </div>
+              ${gstType === "igst" ? `
+                <div class="inv-total-row">
+                  <span class="inv-total-label">IGST Total:</span>
+                  <span class="inv-total-amount">${totalGST}</span>
+                </div>
+              ` : `
+                <div class="inv-total-row">
+                  <span class="inv-total-label">CGST Total:</span>
+                  <span class="inv-total-amount">${getHtml("break-cgst")}</span>
+                </div>
+                <div class="inv-total-row">
+                  <span class="inv-total-label">SGST Total:</span>
+                  <span class="inv-total-amount">${getHtml("break-sgst")}</span>
+                </div>
+              `}
+              <div class="inv-total-row grand-total">
+                <span class="inv-total-label">GRAND TOTAL</span>
+                <span class="inv-total-amount">${grandTotal}</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- FOOTER -->
+          <div class="inv-footer">
+            <div class="inv-footer-left">
+              <div class="inv-footer-section-title">Company Info</div>
+              <div>${getVal("comp-web") || "www.company.com"}</div>
+              <div>${getVal("comp-email") || "billing@company.com"}</div>
+              <div>${getVal("comp-phone") || "+91 98765 43210"}</div>
+              <div class="inv-signature-box">
+                <div class="inv-signature-line"></div>
+                Authorized Signatory
+              </div>
+            </div>
+            <div class="inv-footer-right">
+              <div class="inv-qr-label">Scan to Verify</div>
+              <div id="qrcode"></div>
+            </div>
+          </div>
+        `;
+
+        // Render QR Code safely
+        const qrContainer = document.getElementById("qrcode");
+        if (qrContainer) {
+          safeMakeQRCode(qrContainer, 90);
+        }
+
+        // Try background API save
+     try {
+
+    const savedInvoice =
+        await saveInvoiceToDatabase();
+
+    if (!savedInvoice) {
+        throw new Error(
+            "Invoice was not saved."
+        );
+    }
+
+} catch (err) {
+
+    console.error(
+        "INVOICE SAVE FAILED:",
+        err
+    );
+
+    hideLoader();
+
+    Swal.fire({
+        icon: "error",
+        title: "Invoice Not Saved",
+        text: err.message
+    });
+
+    return;
+}
+        hideLoader();
+
+        const modalEl = document.getElementById("invoiceModal");
+        if (modalEl) {
+          const modal = new bootstrap.Modal(modalEl);
+          modal.show();
+        }
+
+        Swal.fire({
+          icon: "success",
+          title: "Invoice Generated!",
+          text: `Invoice #${getVal("inv-number")} has been compiled successfully.`,
+          timer: 2500,
+          showConfirmButton: false
+        });
+      }
+async function saveInvoiceToDatabase() {
+
+    const token = localStorage.getItem("accessToken");
+    // Get the organization belonging to the logged-in user
+    const orgResponse = await fetch("/api/v1/organizations/", {
+        method: "GET",
+        headers: {
+            "Authorization": `Bearer ${token}`
+        }
+    });
+
+    if (!orgResponse.ok) {
+        const errorText = await orgResponse.text();
+        console.error("ORGANIZATION API ERROR:", errorText);
+        throw new Error("Failed to load organization.");
+    }
+
+    const orgData = await orgResponse.json();
+
+    console.log("ORGANIZATIONS API RESPONSE:", orgData);
+
+    const organizations = Array.isArray(orgData)
+        ? orgData
+        : (orgData.results || orgData.organizations || []);
+
+    if (!organizations.length) {
+        throw new Error("No organization found for this user.");
+    }
+
+    const organizationId = organizations[0].id;
+
+    console.log("SELECTED ORGANIZATION ID:", organizationId);
+    if (!token) {
+        throw new Error("Please login first.");
+    }
+
+    // ==============================
+    // CUSTOMER
+    // ==============================
+
+    const customerId = getVal("cust-name");
+
+    if (!customerId) {
+        throw new Error("Please select a customer.");
+    }
+
+    // ==============================
+    // GET PRODUCTS FROM TABLE
+    // ==============================
+// ==============================
+// GET PRODUCTS FROM TABLE
+// ==============================
+
+const items = [];
+
+document.querySelectorAll("#prod-tbody tr").forEach((tr) => {
+
+    const productSelect =
+        tr.querySelector(".item-product");
+
+    const productId =
+        productSelect?.value;
+
+    const quantity =
+        parseFloat(
+            tr.querySelector(".item-qty")?.value || "0"
+        );
+
+    const unitPrice =
+        parseFloat(
+            tr.querySelector(".item-price")?.value || "0"
+        );
+
+    const description =
+        productSelect?.selectedOptions?.[0]?.text?.trim() || "";
+
+    if (
+        !productId ||
+        quantity <= 0 ||
+        !description ||
+        unitPrice < 0
+    ) {
+        return;
+    }
+
+    items.push({
+        product: Number(productId),
+        quantity: quantity,
+        description: description,
+        unit_price: unitPrice
+    });
+});
+
+if (items.length === 0) {
+    throw new Error(
+        "Please add at least one product with quantity and price."
+    );
+}
+
+console.log(
+    "ITEMS TO SAVE:",
+    items
+);
+
+   
+    console.log("ITEMS TO SAVE:", items);
+
+    // ==============================
+    // GST TYPE
+    // ==============================
+
+    const gstType =
+        getVal("gst-type") === "igst"
+            ? "IGST"
+            : "CGST_SGST";
+            
+const rawStatus = getVal("inv-status") || "draft";
+
+const statusMap = {
+    paid: "paid",
+    issued: "issued",
+    unpaid: "issued",
+    draft: "draft"
+};
+
+const selectedStatus = statusMap[rawStatus] || "draft";
+
+console.log("RAW STATUS:", rawStatus);
+console.log("API STATUS:", selectedStatus);
+
+const rawPaymentMethod =
+    invoiceData.payMethod || "Cash";
+
+const paymentMethodMap = {
+    Cash: "cash",
+    UPI: "upi",
+    Card: "card",
+    Bank: "bank"
+};
+
+const selectedPaymentMethod =
+    paymentMethodMap[rawPaymentMethod] || "cash";
+
+console.log("RAW PAYMENT METHOD:", rawPaymentMethod);
+console.log("API PAYMENT METHOD:", selectedPaymentMethod);
+
+console.log("SELECTED STATUS:", selectedStatus);
+console.log("SELECTED PAYMENT METHOD:", selectedPaymentMethod);
+    // ==============================
+    // CREATE INVOICE
+    // ==============================
+const invoicePayload = {
+    organization: organizationId,
+
+    customer: Number(customerId),
+
+    invoice_date:
+        getVal("inv-date") || null,
+
+    due_date:
+        getVal("inv-due") || null,
+
+    gst_type:
+        gstType === "IGST"
+            ? "inter"
+            : "intra",
+
+    status:
+        selectedStatus,
+
+    payment_method:
+        selectedPaymentMethod,
+
+    notes:
+        getVal("inv-notes") || "",
+
+    terms:
+        getVal("inv-terms") || "",
+
+    items: items.map(item => ({
+        product: Number(item.product),
+        quantity: Number(item.quantity),
+        description: item.description,
+        unit_price: Number(item.unit_price)
+    }))
+};
+
+    const invoiceResponse = await fetch(
+        "/api/invoices/",
+        {
+            method: "POST",
+
+            headers: {
+                "Content-Type": "application/json",
+                "Authorization": `Bearer ${token}`
+            },
+
+            body: JSON.stringify(invoicePayload)
+        }
+    );
+
+ const savedInvoice =
+    await invoiceResponse.json();
+
+  console.log(
+    "INVOICE RESPONSE:",
+    savedInvoice
+);
+
+if (!invoiceResponse.ok) {
+
+    throw new Error(
+        savedInvoice.detail ||
+        JSON.stringify(savedInvoice)
+    );
+}
+
+const invoiceId = savedInvoice.id;
+
+    if (!invoiceId) {
+        throw new Error(
+            "Invoice was created but no invoice ID was returned."
+        );
+    }
+
+    console.log(
+        "INVOICE CREATED:",
+        invoiceId
+    );
+    // ==============================
+    // SUCCESS
+    // ==============================
+
+    console.log(
+        "INVOICE + ALL ITEMS SAVED SUCCESSFULLY"
+    );
+
+ saveLocal();
+
+console.log("Invoice saved successfully.");
+
+return savedInvoice;
+}
+async function exportPDF() {
+    try {
+        showLoader();
+
+        const { jsPDF } = window.jspdf;
+        const element = document.getElementById("invoicePreviewContent");
+
+        if (!element) {
+            throw new Error("Invoice preview not found.");
+        }
+
+        // Force natural invoice height
+        element.style.height = "fit-content";
+        element.style.minHeight = "0";
+        element.style.maxHeight = "none";
+
+        await new Promise(resolve => setTimeout(resolve, 300));
+
+        const canvas = await html2canvas(element, {
+            scale: 2,
+            useCORS: true,
+            allowTaint: true,
+            backgroundColor: "#ffffff",
+            logging: false,
+            width: element.scrollWidth,
+            height: element.scrollHeight,
+            windowWidth: element.scrollWidth,
+            windowHeight: element.scrollHeight
+        });
+
+        const imgData = canvas.toDataURL("image/png");
+
+        const pdf = new jsPDF("p", "mm", "a4");
+
+        const pageWidth = pdf.internal.pageSize.getWidth();
+        const pageHeight = pdf.internal.pageSize.getHeight();
+
+        const margin = 8;
+
+        const availableWidth = pageWidth - margin * 2;
+        const availableHeight = pageHeight - margin * 2;
+
+        let imgWidth = availableWidth;
+        let imgHeight =
+            (canvas.height * imgWidth) / canvas.width;
+
+        // Only shrink if genuinely necessary
+        if (imgHeight > availableHeight) {
+            const scale = availableHeight / imgHeight;
+            imgWidth *= scale;
+            imgHeight *= scale;
+        }
+
+        const x = (pageWidth - imgWidth) / 2;
+        const y = margin;
+
+        pdf.addImage(
+            imgData,
+            "PNG",
+            x,
+            y,
+            imgWidth,
+            imgHeight,
+            undefined,
+            "FAST"
+        );
+
+        pdf.save(`Invoice-${getVal("inv-number")}.pdf`);
+
+        hideLoader();
+
+    } catch (error) {
+
+        hideLoader();
+
+        console.error("PDF Export Error:", error);
+
+        Swal.fire({
+            icon: "error",
+            title: "PDF Download Error",
+            text: error.message || "Could not generate PDF."
+        });
+    }
+}
+
+      function exportCSV() {
+        let csv = "S.No,Description,HSN,Qty,Unit,Price,Discount%,GST%,Amount\n";
+        document.querySelectorAll("#prod-tbody tr").forEach((tr, i) => {
+          const prodSel = tr.querySelector(".item-product");
+          const desc = prodSel && prodSel.selectedOptions.length > 0 ? prodSel.selectedOptions[0].text : "";
+          const hsn = tr.querySelector(".item-hsn")?.value || "";
+          const qty = tr.querySelector(".item-qty")?.value || "0";
+          const unit = tr.querySelector(".item-unit")?.value || "";
+          const price = tr.querySelector(".item-price")?.value || "0";
+          const disc = tr.querySelector(".item-disc")?.value || "0";
+          const gst = tr.querySelector(".item-gst")?.value || "0";
+          const amt = (tr.querySelector(".item-amt")?.innerText || "").replace(/[₹,\s]/g, "");
+
+          if (parseFloat(qty) > 0) {
+            csv += `${i + 1},"${desc}","${hsn}",${qty},"${unit}",${price},${disc},${gst},"${amt}"\n`;
+          }
+        });
+
+        const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(blob);
+        link.download = `Invoice-${getVal("inv-number")}.csv`;
+        link.click();
+      }
+
+      function generateInvoiceNumber() {
+        const KEY = "invoice_hub_seq";
+        let lastSeq = parseInt(localStorage.getItem(KEY), 10);
+        if (isNaN(lastSeq)) lastSeq = 1000;
+        const nextSeq = lastSeq + 1;
+        localStorage.setItem(KEY, nextSeq);
+        return "INV-" + String(nextSeq).padStart(6, "0");
+      }
+
+      function saveLocal() {
+        const data = {
+          compName: getVal("comp-name"),
+          compGst: getVal("comp-gst"),
+          compPhone: getVal("comp-phone"),
+          compEmail: getVal("comp-email"),
+          compWeb: getVal("comp-web"),
+          compAddr: getVal("comp-addr"),
+          invNum: getVal("inv-number"),
+          invDate: getVal("inv-date"),
+          invDue: getVal("inv-due"),
+          invStatus: getVal("inv-status"),
+          notes: getVal("inv-notes"),
+          terms: getVal("inv-terms"),
+          logo: invoiceData.logoData
+        };
+        localStorage.setItem("invoice_hub_local_db", JSON.stringify(data));
+      }
+
+      function loadLocalCompanyDetails() {
+        const raw = localStorage.getItem("invoice_hub_local_db");
+        if (!raw) return;
+        try {
+          const data = JSON.parse(raw);
+          if (data.compName) setVal("comp-name", data.compName);
+          if (data.compGst) setVal("comp-gst", data.compGst);
+          if (data.compPhone) setVal("comp-phone", data.compPhone);
+          if (data.compEmail) setVal("comp-email", data.compEmail);
+          if (data.compWeb) setVal("comp-web", data.compWeb);
+          if (data.compAddr) setVal("comp-addr", data.compAddr);
+          if (data.notes) setVal("inv-notes", data.notes);
+          if (data.terms) setVal("inv-terms", data.terms);
+          if (data.logo) {
+            invoiceData.logoData = data.logo;
+            const prev = document.getElementById("logo-preview");
+            if (prev) {
+              prev.src = data.logo;
+              prev.style.display = "block";
+            }
+          }
+        } catch (e) {}
+      }
+
+      function getVal(id) {
+        const el = document.getElementById(id);
+        return el ? el.value : "";
+      }
+      function setVal(id, val) {
+        const el = document.getElementById(id);
+        if (el) el.value = val;
+      }
+      function getHtml(id) {
+        const el = document.getElementById(id);
+        return el ? el.innerText : "";
+      }
+      function setHtml(id, val) {
+        const el = document.getElementById(id);
+        if (el) el.innerText = val;
+      }
+    // ==========================================
+// INVOICE MODAL - FOCUS + SCROLL FIX
+// ==========================================
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    const modalEl = document.getElementById("invoiceModal");
+
+    if (!modalEl) return;
+
+    let previousFocus = null;
+
+    // Remember what had focus before opening
+    modalEl.addEventListener("show.bs.modal", function () {
+        previousFocus = document.activeElement;
+    });
+
+    // IMPORTANT:
+    // Remove focus before Bootstrap sets aria-hidden="true"
+    modalEl.addEventListener("hide.bs.modal", function () {
+
+        const activeElement = document.activeElement;
+
+        if (activeElement && modalEl.contains(activeElement)) {
+            activeElement.blur();
+        }
+    });
+
+    // After modal is completely closed
+    modalEl.addEventListener("hidden.bs.modal", function () {
+
+        // Make absolutely sure nothing inside hidden modal has focus
+        const activeElement = document.activeElement;
+
+        if (activeElement && modalEl.contains(activeElement)) {
+            activeElement.blur();
+        }
+
+        // Restore focus to the button that opened the modal
+        if (
+            previousFocus &&
+            document.body.contains(previousFocus)
+        ) {
+            previousFocus.focus();
+        }
+
+        previousFocus = null;
+    });
+
+});
+    </script>
+  </body>
+</html>
