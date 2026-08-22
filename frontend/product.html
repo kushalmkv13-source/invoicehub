@@ -1173,7 +1173,7 @@ async function saveProduct() {
         showToast("Product name is required");
         return;
     }
-const orgResponse = await fetch("http://127.0.0.1:8000/api/v1/organizations/", {
+const orgResponse = await fetch("/api/v1/organizations/", {
     method: "GET",
     headers: {
         "Authorization": `Bearer ${token}`
